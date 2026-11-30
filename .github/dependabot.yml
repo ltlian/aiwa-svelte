@@ -4,7 +4,25 @@ updates:
     directory: '/'
     schedule:
       interval: weekly
+    # One PR for all routine bumps; majors still arrive on their own so they
+    # get a real look instead of riding along with a patch release.
+    groups:
+      npm-minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 is the native compiler and ships no JavaScript compiler
+      # API, which SvelteKit, svelte-check and typescript-eslint all need:
+      # installing it fails peer resolution and `vite build` reports
+      # typescript_compiler_api_missing. Remove this rule once the toolchain
+      # supports TS 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: '/'
     schedule:
       interval: weekly
+    groups:
+      actions-minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
