@@ -31,6 +31,21 @@ Open the printed URL. The API must allow cross-origin requests from the dev serv
 | `npm run lint`    | Check formatting (Prettier) and linting (ESLint) |
 | `npm run format`  | Format the project with Prettier                 |
 
+## Dependency updates
+
+Dependabot checks weekly (`.github/dependabot.yml`). Minor and patch updates are
+grouped into a single PR per ecosystem; majors arrive on their own.
+
+Minor and patch PRs merge themselves: `dependabot-automerge.yml` enables GitHub
+auto-merge for them, and `main` requires the `ci` check (install, lint,
+type-check, build), so they only land once CI is green. Majors stay open for a
+human to review and merge.
+
+TypeScript majors are ignored for now: TypeScript 7 is the native compiler and
+no longer ships the JavaScript compiler API that SvelteKit, svelte-check and
+typescript-eslint rely on, so installing it breaks both. Drop the `typescript`
+ignore rule from `.github/dependabot.yml` once those tools support TS 7.
+
 ## Configuration
 
 | Variable             | Required | Description                                             |

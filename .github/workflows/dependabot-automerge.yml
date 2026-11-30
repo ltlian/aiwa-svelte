@@ -1,0 +1,34 @@
+name: Dependabot auto-merge
+
+# pull_request_target, not pull_request: Dependabot-triggered runs on
+# pull_request get a read-only GITHUB_TOKEN, so they cannot enable auto-merge.
+# pull_request_target runs the workflow from the base branch with a write
+# token; this workflow never checks out or executes code from the pull
+# request, it only asks GitHub to merge it once the required CI check passes.
+on: pull_request_target
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: >
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'ltlian/aiwa-svelte'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Majors stay open for a human; minor and patch updates merge themselves
+      # as soon as the required `ci` check on main is green.
+      - name: Enable auto-merge for minor and patch updates
+        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
